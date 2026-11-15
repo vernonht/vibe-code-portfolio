@@ -93,7 +93,7 @@ function RevealCanvas({ containerRef }: RevealCanvasProps) {
     window.addEventListener('resize', setCanvasSize)
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme'],
+      attributeFilter: ['data-theme', 'data-palette'],
     })
 
     return () => {

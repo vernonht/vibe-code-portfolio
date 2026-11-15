@@ -168,12 +168,13 @@ function TriangleCanvas() {
     }
 
     const themeObserver = new MutationObserver(() => {
-      palette = getTrianglePalette()
+      // Rebuild the triangle field so colors track both theme and palette changes
+      resetCanvas()
     })
 
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme'],
+      attributeFilter: ['data-theme', 'data-palette'],
     })
 
     resetCanvas()

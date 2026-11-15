@@ -13,9 +13,11 @@ import Experience from './components/Experience'
 import Masonry from './components/Masonry'
 // import Contact from './components/Contact'
 import Footer from './components/Footer'
+import usePalette from './hooks/usePalette'
 
 function App() {
   const initialized = useRef(false)
+  const { palette, setPalette } = usePalette()
 
   useEffect(() => {
     // Prevent double initialization in React StrictMode
@@ -35,7 +37,7 @@ function App() {
   return (
     <div className="app">
       <GoogleAnalytics />
-      <Header />
+      <Header palette={palette} onPaletteChange={setPalette} />
       <main>
         <Hero />
         <About />

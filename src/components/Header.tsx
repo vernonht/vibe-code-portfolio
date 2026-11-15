@@ -1,6 +1,78 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { PALETTES, PALETTE_LABELS, type Palette } from '../hooks/usePalette'
 
-function Header() {
+type HeaderProps = {
+  palette: Palette
+  onPaletteChange: (palette: Palette) => void
+}
+
+type PalettePickerProps = {
+  palette: Palette
+  onChange: (palette: Palette) => void
+}
+
+function PalettePicker({ palette, onChange }: PalettePickerProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  const selectPalette = (id: Palette) => {
+    onChange(id)
+    setOpen(false)
+  }
+
+  return (
+    <div className="palette-picker" ref={rootRef}>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={`Change color palette (current: ${PALETTE_LABELS[palette]})`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <i className="fas fa-palette" aria-hidden="true" />
+      </button>
+      {open && (
+        <ul className="palette-picker__menu" role="listbox" aria-label="Color palette">
+          {PALETTES.map((id) => (
+            <li key={id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={id === palette}
+                className={`palette-picker__option${id === palette ? ' is-active' : ''}`}
+                onClick={() => selectPalette(id)}
+              >
+                <span className={`palette-swatch palette-swatch--${id}`} aria-hidden="true" />
+                {PALETTE_LABELS[id]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function Header({ palette, onPaletteChange }: HeaderProps) {
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('darkMode')
     return saved ? JSON.parse(saved) : window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -34,21 +106,23 @@ function Header() {
           <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
+          <PalettePicker palette={palette} onChange={onPaletteChange} />
           <button
             className="theme-toggle"
             onClick={() => setDarkMode(!darkMode)}
             aria-label="Toggle dark mode"
           >
-            {darkMode ? '☀️' : '🌙'}
+            <i className={`fa-solid ${darkMode ? 'fa-sun' : 'fa-moon'}`} aria-hidden="true" />
           </button>
         </nav>
         <div className="header-mobile-controls">
+          <PalettePicker palette={palette} onChange={onPaletteChange} />
           <button
             className="theme-toggle"
             onClick={() => setDarkMode(!darkMode)}
             aria-label="Toggle dark mode"
           >
-            {darkMode ? '☀️' : '🌙'}
+            <i className={`fa-solid ${darkMode ? 'fa-sun' : 'fa-moon'}`} aria-hidden="true" />
           </button>
           <button
             className="hamburger"
